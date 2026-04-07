@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuminaLib | Enterprise Library Management</title>
+    <meta name="description" content="A state-of-the-art Library Management System for modern institutions.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>LuminaLib</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <button id="theme-toggle" class="btn-icon" onclick="ui.toggleTheme()" aria-label="Toggle theme">
+                <svg id="theme-icon-sun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                <svg id="theme-icon-moon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+            <div id="auth-actions" class="hidden flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--bg-main); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">👤</div>
+                    <span id="user-display" class="text-main" style="font-size: 0.875rem; font-weight: 500;"></span>
+                </div>
+                <button class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;" onclick="auth.logout()">Sign Out</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Landing Page Section -->
+        <section id="landing-section" class="flex-col items-center animate-fade-up" style="margin-top: 8vh; text-align: center;">
+            <div class="mb-4 text-muted" style="font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.875rem;">Platform V2.0</div>
+            <h1 style="font-size: 3.5rem; margin-bottom: 1rem;">Experience LuminaLib</h1>
+            <p class="text-muted" style="font-size: 1.25rem; margin-bottom: 4rem; max-width: 600px; line-height: 1.6;">A completely redesigned, enterprise-grade repository for modern institutions.</p>
+            
+            <div class="grid stagger-1" style="max-width: 800px; width: 100%; grid-template-columns: 1fr 1fr;">
+                <div class="card card-hover flex-col items-center" style="cursor: pointer; padding: 2.5rem; text-align: center;" onclick="ui.showSection('admin-login-section')">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1.5rem;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <h3 style="margin-bottom: 0.5rem; font-size: 1.5rem;">Administration</h3>
+                    <p class="text-muted text-sm">Manage the catalog, track borrowing logs, and configure platform access.</p>
+                </div>
+                <div class="card card-hover flex-col items-center" style="cursor: pointer; padding: 2.5rem; text-align: center;" onclick="ui.showSection('user-auth-section')">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1.5rem;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <h3 style="margin-bottom: 0.5rem; font-size: 1.5rem;">Library Member</h3>
+                    <p class="text-muted text-sm">Explore the collection, place borrow requests, and track your deadlines.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Login Section -->
+        <section id="admin-login-section" class="hidden animate-fade-up">
+            <div class="card" style="max-width: 420px; margin: 3rem auto; padding: 2.5rem;">
+                <button class="btn btn-ghost mb-4" style="padding: 0; margin-left: -0.5rem;" onclick="ui.showSection('landing-section')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> <span style="margin-left: 0.5rem;">Back</span>
+                </button>
+                <h2 style="margin-bottom: 1.5rem;">Admin Access</h2>
+                <form id="admin-login-form">
+                    <div class="input-group">
+                        <label>Workspace ID / Username</label>
+                        <input type="text" id="admin-username" required placeholder="admin">
+                    </div>
+                    <div class="input-group">
+                        <label>Security Key</label>
+                        <input type="password" id="admin-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-4" style="width: 100%;">Authenticate</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- User Authentication Section -->
+        <section id="user-auth-section" class="hidden animate-fade-up">
+            <div class="card" style="max-width: 420px; margin: 3rem auto; padding: 2.5rem;">
+                <button class="btn btn-ghost mb-4" style="padding: 0; margin-left: -0.5rem;" onclick="ui.showSection('landing-section')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> <span style="margin-left: 0.5rem;">Back</span>
+                </button>
+                
+                <div id="user-login-view">
+                    <h2 style="margin-bottom: 1.5rem;">Member Portal</h2>
+                    <form id="user-login-form">
+                        <div class="input-group">
+                            <label>Member ID</label>
+                            <input type="text" id="user-login-id" required placeholder="janedoe">
+                        </div>
+                        <div class="input-group">
+                            <label>Passcode</label>
+                            <input type="password" id="user-login-pw" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-4" style="width: 100%;">Secure Sign In</button>
+                    </form>
+                    <p style="margin-top: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.875rem;">
+                        No account? <a href="#" onclick="ui.toggleUserAuth(true)" style="color: var(--primary); font-weight: 600; text-decoration: none;">Enroll Now</a>
+                    </p>
+                </div>
+
+                <!-- Signup View -->
+                <div id="user-signup-view" class="hidden">
+                    <h2 style="margin-bottom: 1.5rem;">Registration</h2>
+                    <form id="user-signup-form">
+                        <div class="input-group">
+                            <label>Legal Name</label>
+                            <input type="text" id="signup-name" required placeholder="Jane Doe">
+                        </div>
+                        <div class="input-group">
+                            <label>Preferred Member ID</label>
+                            <input type="text" id="signup-username" required placeholder="janedoe">
+                        </div>
+                        <div class="input-group">
+                            <label>Passcode</label>
+                            <input type="password" id="signup-password" required minlength="6" placeholder="Min. 6 characters">
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-4" style="width: 100%;">Finalize Enrollment</button>
+                    </form>
+                    <p style="margin-top: 1.5rem; text-align: center; color: var(--text-muted); font-size: 0.875rem;">
+                        Active member? <a href="#" onclick="ui.toggleUserAuth(false)" style="color: var(--primary); font-weight: 600; text-decoration: none;">Sign in</a>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard Section -->
+        <section id="admin-dashboard-section" class="hidden animate-fade-up">
+            <header class="flex justify-between items-center mt-4 mb-4">
+                <div>
+                    <h1>Dashboard Snapshot</h1>
+                    <p class="text-muted text-sm mt-4">Real-time metrics and inventory management.</p>
+                </div>
+                <button class="btn btn-primary" onclick="ui.openModal('add-book-modal')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    New Resource
+                </button>
+            </header>
+
+            <div class="grid mb-4 stagger-1" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                <div class="card flex-col">
+                    <div class="stat-label mb-4">Total Inventory Volume</div>
+                    <div class="stat-value" id="stats-total-books">0</div>
+                </div>
+                <div class="card flex-col">
+                    <div class="stat-label mb-4">Active Borrow Transactions</div>
+                    <div class="stat-value" id="stats-borrowed-books">0</div>
+                </div>
+                <div class="card flex-col">
+                    <div class="stat-label mb-4">Registered Members Count</div>
+                    <div class="stat-value" id="stats-total-users">0</div>
+                </div>
+            </div>
+
+            <div class="grid stagger-2" style="grid-template-columns: 2fr 1fr;">
+                <!-- Inventory Table -->
+                <div class="card" style="padding: 1.5rem 1.5rem 0.5rem 1.5rem;">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3>Inventory Ledger</h3>
+                        <input type="text" id="admin-search" placeholder="Search parameters..." style="width: 250px; padding: 0.5rem 0.75rem; margin: 0;">
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Resource Signature</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Operations</th>
+                                </tr>
+                            </thead>
+                            <tbody id="books-table-body">
+                                <!-- Dynamic Skeletons/Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Activity Log -->
+                <div class="card">
+                    <h3 class="mb-4">Recent Activity</h3>
+                    <div id="borrows-log" class="flex-col gap-4">
+                        <!-- Dynamic Skeletons/Rows -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Dashboard Section -->
+        <section id="user-dashboard-section" class="hidden animate-fade-up">
+            <header class="mt-4 mb-4">
+                <h1>Resource Catalog</h1>
+                <p class="text-muted text-sm mt-4">Discover assets and manage your active borrows.</p>
+            </header>
+
+            <div class="grid stagger-1" style="grid-template-columns: 1fr 3fr;">
+                <!-- Sidebar -->
+                <div class="flex-col gap-4">
+                    <div class="card">
+                        <h3 class="mb-4" style="font-size: 1rem;">My Allowance</h3>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-sm text-muted">Books borrowed</span>
+                            <span class="text-sm" style="font-weight: 600;" id="user-borrow-count">0 / 3</span>
+                        </div>
+                        <div style="height: 6px; background: var(--bg-main); border-radius: 3px; overflow: hidden; border: 1px solid var(--border-color);">
+                            <div id="user-limit-progress" style="height: 100%; width: 0%; background: var(--primary); transition: width 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="mb-4" style="font-size: 1rem;">Active Subscriptions</h3>
+                        <div id="my-borrows-list" class="flex-col gap-2">
+                            <!-- Dynamic items -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid -->
+                <div>
+                    <div class="flex gap-4 items-center mb-4">
+                        <input type="text" id="user-search" placeholder="Type to filter the catalog..." style="flex: 1; margin: 0; background: var(--bg-card);">
+                        <button class="btn btn-outline" style="padding: 0.625rem 1rem;">Detailed Filter</button>
+                    </div>
+                    <div id="user-book-grid" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));">
+                        <!-- Dynamic cards -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="modal-container" class="modal-overlay hidden">
+        <div id="add-book-modal" class="modal hidden animate-fade-up">
+            <h2 id="modal-title" class="mb-4">Register Asset</h2>
+            <form id="book-form">
+                <input type="hidden" id="edit-book-id">
+                <div class="input-group">
+                    <label>Resource Title</label>
+                    <input type="text" id="book-title" required>
+                </div>
+                <div class="input-group">
+                    <label>Principal Author</label>
+                    <input type="text" id="book-author" required>
+                </div>
+                <div class="input-group">
+                    <label>Classification Meta</label>
+                    <input type="text" id="book-category" placeholder="Optional identifier">
+                </div>
+                <div class="flex gap-4 mt-4" style="padding-top: 1rem;">
+                    <button type="button" class="btn btn-outline" style="flex: 1;" onclick="ui.closeModal()">Discard</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;" id="save-book-btn">Commit Save</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="borrow-modal" class="modal hidden animate-fade-up">
+            <h2 class="mb-4">Confirm Borrow Contract</h2>
+            <div style="background: var(--bg-main); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; border: 1px solid var(--border-color);">
+                <p id="borrow-book-title" style="font-weight: 600; font-size: 1.1rem; color: var(--text-main); margin-bottom: 0.25rem;"></p>
+                <p class="text-muted text-sm">Please codify your intended return deadline.</p>
+            </div>
+            
+            <div class="input-group">
+                <label>Contract Deadline</label>
+                <input type="date" id="borrow-due-date" required>
+            </div>
+            <div class="flex gap-4 mt-4" style="padding-top: 1rem;">
+                <button type="button" class="btn btn-outline" style="flex: 1;" onclick="ui.closeModal()">Abort</button>
+                <button type="button" class="btn btn-primary" style="flex: 1;" onclick="books.confirmBorrow()">Authorize</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toasts Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
